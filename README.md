@@ -117,4 +117,4 @@ $env:LOCATIONCONSOLE_FAKE_HOST = 'normal'; dotnet run --project src/LocationCons
 - 住所の検索結果: 国土地理院
 - 主な依存: pymobiledevice3（GPL-3.0-or-later）、Mapsui（MIT）、CommunityToolkit.Mvvm（MIT）
 
-このリポジトリは自分で使うためのもので、配布を想定していません。pymobiledevice3 が GPL のため、配布する場合は事前に条件の確認が必要です。
+個人用に作ったアプリのソースを公開しているもので、ビルド済みのアプリは配布していません。このリポジトリのコードには、まだ利用ライセンスを設定していません。pymobiledevice3 が GPL のため、アプリをまとめて配布する場合は事前に条件の確認が必要です。
