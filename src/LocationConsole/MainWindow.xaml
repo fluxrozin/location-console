@@ -1,0 +1,321 @@
+<Window x:Class="LocationConsole.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mapsui="clr-namespace:Mapsui.UI.Wpf;assembly=Mapsui.UI.Wpf"
+        Title="Location Console" Width="1100" Height="760" MinWidth="640" MinHeight="480" KeyDown="OnWindowKeyDown">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <Style x:Key="HideWhenEmpty" TargetType="TextBlock">
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid>
+      <Grid x:Name="Main">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding ExitState}" Value="Working">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding ExitState}" Value="Failed">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Padding="16,8" Background="#FFF4CE" BorderBrush="#C19C00" BorderThickness="0,1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding WarningText}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="確認しました" Command="{Binding AcknowledgeRecordCommand}" Margin="12,0,0,0"
+                        VerticalAlignment="Center" Foreground="#1F1F1F" Background="#FFFFFF">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasUnreadableRecord}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <TextBlock x:Name="WarningLine" Text="{Binding WarningText, Mode=OneWay}" Foreground="#1F1F1F" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+        <mapsui:MapControl x:Name="MapView" AutomationProperties.Name="地図" />
+
+        <Border x:Name="BlockedBanner" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Center"
+                Margin="12" Padding="12,8" CornerRadius="6" Background="#FFF4CE" BorderBrush="#C19C00" BorderThickness="1">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="BlockedText" Foreground="#1F1F1F" VerticalAlignment="Center" />
+                <Button Content="再試行" Margin="12,0,0,0" Click="OnRetryTiles" />
+            </StackPanel>
+        </Border>
+
+        <DockPanel Width="360" Margin="12" HorizontalAlignment="Left" VerticalAlignment="Top"
+                   PreviewKeyDown="OnSearchPanelPreviewKeyDown" KeyDown="OnSearchPanelKeyDown">
+            <Border DockPanel.Dock="Top" Padding="8" CornerRadius="6" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                    BorderBrush="#80808080" BorderThickness="1">
+                <DockPanel>
+                    <Button x:Name="FavoritesButton" DockPanel.Dock="Right" Content="★" Margin="4,0,0,0" Click="OnToggleFavorites"
+                            ToolTip="お気に入り" AutomationProperties.Name="お気に入り" />
+                    <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="検索" Margin="8,0,0,0" Click="OnSearch" />
+                    <TextBox x:Name="SearchBox" MaxLength="200" AutomationProperties.Name="地名・住所・座標で検索"
+                             AutomationProperties.HelpText="空のときに下矢印キーを押すと、最近の地点を開きます。"
+                             PreviewMouseLeftButtonUp="OnSearchBoxClick" PreviewKeyDown="OnSearchBoxKeyDown" TextChanged="OnSearchTextChanged"
+                             ToolTip="地名、施設名、住所、または「緯度, 経度」。お気に入りは入力中に探します。「検索」を押すと、検索語が Photon（komoot）か国土地理院に送られます。" />
+                </DockPanel>
+            </Border>
+            <Border x:Name="ResultPanel" Margin="0,4,0,0" Padding="4" MaxHeight="380" CornerRadius="6"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                    BorderBrush="#80808080" BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="Closed">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="8,2,0,2">
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="History">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
+                        <Button DockPanel.Dock="Right" Content="すべて消去" FontSize="12" Padding="8,3" Click="OnClearHistory"
+                                AutomationProperties.Name="最近の地点をすべて消去" />
+                        <TextBlock Text="最近の地点" FontSize="12" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <Grid DockPanel.Dock="Top" Margin="4">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Favorites">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Button Content="{Binding RegisterText, Mode=OneWay}" IsEnabled="{Binding CanRegister, Mode=OneWay}"
+                                HorizontalAlignment="Stretch" Click="OnStartRegister" ToolTipService.ShowOnDisabled="True"
+                                ToolTip="地図の赤いピンの地点に、名前を付けて登録します。">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsNaming}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <StackPanel x:Name="NamingRow" KeyDown="OnNamingKeyDown" Visibility="{Binding IsNaming, Mode=OneWay, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{Binding NamingLabel, Mode=OneWay}" FontSize="12" Margin="0,0,0,4" TextTrimming="CharacterEllipsis" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="やめる" Margin="4,0,0,0" Click="OnCancelNaming" />
+                                <Button DockPanel.Dock="Right" Content="保存" Margin="4,0,0,0" Command="{Binding ConfirmNameCommand}" />
+                                <TextBox x:Name="NameBox" MaxLength="100" Text="{Binding NameText, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="{Binding NamingLabel, Mode=OneWay}" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock x:Name="ResultNote" DockPanel.Dock="Bottom" Margin="8,4" FontSize="12" TextWrapping="Wrap"
+                               Text="{Binding Note, Mode=OneWay}" Style="{StaticResource HideWhenEmpty}"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="ResultList" ItemsSource="{Binding Rows, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,1">
+                                        <Button x:Name="Star" DockPanel.Dock="Left" Content="☆" Padding="8,6" BorderThickness="0" Background="Transparent"
+                                                VerticalAlignment="Stretch" Click="OnToggleStar" ToolTip="お気に入りに登録"
+                                                AutomationProperties.Name="{Binding Place.Name, StringFormat={}{0}をお気に入りに登録}" />
+                                        <Button x:Name="Delete" DockPanel.Dock="Right" Content="×" Padding="8,6" BorderThickness="0" Background="Transparent"
+                                                VerticalAlignment="Stretch" Click="OnRemovePlace" ToolTip="一覧から削除"
+                                                AutomationProperties.Name="{Binding Place.Name, StringFormat={}{0}を一覧から削除}" />
+                                        <Button x:Name="Rename" DockPanel.Dock="Right" Content="名前を変更" FontSize="12" Padding="6" BorderThickness="0"
+                                                Background="Transparent" VerticalAlignment="Stretch" Click="OnStartRename" Visibility="Collapsed"
+                                                AutomationProperties.Name="{Binding Place.Name, StringFormat={}{0}の名前を変更}" />
+                                        <Button Click="OnPickResult" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                Padding="8,6" BorderThickness="0" AutomationProperties.Name="{Binding Place.Name}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Place.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock x:Name="Detail" Text="{Binding Place.Detail}" FontSize="12" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DockPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Place.Detail}" Value="">
+                                            <Setter TargetName="Detail" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                            <Setter TargetName="Star" Property="Content" Value="★" />
+                                            <Setter TargetName="Star" Property="ToolTip" Value="お気に入りから外す" />
+                                            <Setter TargetName="Star" Property="AutomationProperties.Name"
+                                                    Value="{Binding Place.Name, StringFormat={}{0}をお気に入りから外す}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding CanStar}" Value="False">
+                                            <Setter TargetName="Star" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Results">
+                                            <Setter TargetName="Delete" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Suggestions">
+                                            <Setter TargetName="Delete" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Favorites">
+                                            <Setter TargetName="Rename" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+
+        <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#D9FFFFFF" Padding="6,2">
+            <TextBlock FontSize="12">
+                <Hyperlink x:Name="AttributionLink" Foreground="#0B57A4" RequestNavigate="OnOpenLink">
+                    <Run x:Name="AttributionRun" />
+                </Hyperlink>
+            </TextBlock>
+        </Border>
+
+        </Grid>
+
+        <WrapPanel Grid.Row="2" Margin="16,8">
+            <TextBlock Text="緯度" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="LatitudeBox" Width="130" Margin="0,2,16,2" MaxLength="100" AutomationProperties.Name="緯度"
+                     Text="{Binding LatitudeText, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="「35.681236, 139.767125」のような緯度と経度の組も貼り付けられます。"
+                     KeyDown="OnCoordinateKeyDown" LostKeyboardFocus="OnCoordinateLostFocus" />
+            <TextBlock Text="経度" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="LongitudeBox" Width="130" Margin="0,2,16,2" MaxLength="100" AutomationProperties.Name="経度"
+                     Text="{Binding LongitudeText, UpdateSourceTrigger=PropertyChanged}"
+                     KeyDown="OnCoordinateKeyDown" LostKeyboardFocus="OnCoordinateLostFocus" />
+            <Button x:Name="SetButton" Content="この位置に設定" Command="{Binding SetCommand}" Margin="0,2,8,2"
+                    PreviewKeyDown="OnActionKeyDown" AutomationProperties.HelpText="{Binding SetDisabledReason, Mode=OneWay}" />
+            <Button x:Name="ClearButton" Content="位置情報を解除" Command="{Binding ClearCommand}" Margin="0,2,16,2"
+                    PreviewKeyDown="OnActionKeyDown" />
+        </WrapPanel>
+
+        <!-- 文が変わっても地図の大きさが変わらないよう、高さを固定する。収まらない文は末尾を省き、ツールチップで全文を出す。 -->
+        <Border Grid.Row="3" Height="38" Padding="16,0" BorderBrush="#40808080" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <DockPanel Background="Transparent" ToolTip="{Binding DeviceDetail, Mode=OneWay}">
+                    <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="#8A8A8A" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ShowsConnectedLamp, Mode=OneWay}" Value="True">
+                                        <Setter Property="Fill" Value="#2EA043" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding ConnectionText, Mode=OneWay}" VerticalAlignment="Center"
+                               AutomationProperties.HelpText="{Binding DeviceDetail, Mode=OneWay}" />
+                </DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" MinWidth="180" Margin="8,0,0,0"
+                              IsEnabled="{Binding CanChangeDevice}" Visibility="{Binding HasSeveralDevices, Converter={StaticResource Visible}}"
+                              AutomationProperties.Name="使う iPhone">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Name, Mode=OneWay, TargetNullValue=名称不明}" />
+                                    <Run Text="{Binding Model, Mode=OneWay, TargetNullValue=機種不明}" Foreground="Gray" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Content="接続" Command="{Binding ConnectCommand}" Margin="8,0,0,0"
+                            Visibility="{Binding CanConnect, Converter={StaticResource Visible}}" />
+                    <Button Content="信頼を要求" Command="{Binding RequestTrustCommand}" Margin="8,0,0,0"
+                            ToolTip="iPhone に「このコンピュータを信頼しますか？」と表示します。iPhone 側で「信頼」を選んでください。"
+                            Visibility="{Binding CanRequestTrust, Converter={StaticResource Visible}}" />
+                    <Button Content="再起動" Command="{Binding RestartHostCommand}" Margin="8,0,0,0"
+                            ToolTip="iPhone との通信プログラムを起動し直します。位置は送りません。"
+                            Visibility="{Binding CanRestartHost, Converter={StaticResource Visible}}" />
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Reminder, Mode=OneWay}" Margin="16,0,0,0" VerticalAlignment="Center"
+                           FontWeight="SemiBold" Style="{StaticResource HideWhenEmpty}" />
+                <TextBlock x:Name="StatusLine" Text="{Binding StatusMessage, Mode=OneWay}" Margin="24,0,0,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusMessage, Mode=OneWay}"
+                           Style="{StaticResource HideWhenEmpty}" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+      </Grid>
+
+        <Border Background="#99000000">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding ExitState}" Value="None">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" Margin="24" Padding="24" CornerRadius="8"
+                    Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+                <StackPanel>
+                    <TextBlock Text="{Binding ExitMessage, Mode=OneWay}" TextWrapping="Wrap" />
+                    <WrapPanel x:Name="ExitChoices" Margin="0,16,0,0" HorizontalAlignment="Right">
+                        <WrapPanel.Style>
+                            <Style TargetType="WrapPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ExitState}" Value="Failed">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </WrapPanel.Style>
+                        <Button Content="再試行" Command="{Binding RetryExitCommand}" Margin="0,0,8,0" />
+                        <Button Content="未確認のまま終了" Command="{Binding ForceExitCommand}" Margin="0,0,8,0" />
+                        <Button x:Name="CancelExitButton" Content="終了をやめる" Command="{Binding CancelExitCommand}" IsCancel="True"
+                                IsVisibleChanged="OnExitChoicesShown" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</Window>

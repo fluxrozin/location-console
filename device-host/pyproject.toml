@@ -1,0 +1,25 @@
+[project]
+name = "location-console-host"
+version = "0.1.0"
+description = "Location Console が iPhone との通信に使う DeviceHost"
+requires-python = ">=3.12,<3.13"
+dependencies = ["pymobiledevice3==11.84.0"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+python-preference = "only-managed"
+# 公開直後のパッケージを避ける。pymobiledevice3 は検証対象の版を日付で固定する。
+exclude-newer = "7 days"
+exclude-newer-package = { pymobiledevice3 = "2026-12-26T00:00:00Z" }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["tests"]
