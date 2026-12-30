@@ -27,7 +27,7 @@ public class TileLayerFactoryTests
 
         var request = Assert.Single(_server.Requests);
         Assert.Equal("https://tile.openstreetmap.org/0/0/0.png", request.RequestUri!.ToString());
-        Assert.Equal("LocationConsole/0.1.0", request.Headers.UserAgent.ToString());
+        Assert.Equal("LocationConsole/0.1.0 (+https://github.com/fluxrozin/location-console)", request.Headers.UserAgent.ToString());
         Assert.Null(request.Headers.Referrer);
         Assert.Null(request.Headers.CacheControl);
         Assert.Empty(request.Headers.Pragma);

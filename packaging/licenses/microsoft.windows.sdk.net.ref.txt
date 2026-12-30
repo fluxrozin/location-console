@@ -1,0 +1,6 @@
+Microsoft.Windows.SDK.NET.dll / WinRT.Runtime.dll
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+These files are added by the .NET SDK to applications that target Windows,
+and are licensed under the Microsoft Windows SDK license terms:
+https://aka.ms/WinSDKLicenseURL

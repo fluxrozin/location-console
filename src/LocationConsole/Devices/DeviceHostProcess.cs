@@ -29,9 +29,13 @@ public sealed class DeviceHostProcess(string? python, IReadOnlyList<string> argu
 
     public bool WasKilled { get; private set; }
 
-    /// <summary>上位のフォルダーをたどり、開発用の Python 環境を探す。</summary>
+    /// <summary>アプリに同梱した Python を探す。なければ上位のフォルダーをたどり、開発用の環境を探す。</summary>
     public static string? FindPython(string startDirectory)
     {
+        var bundled = Path.Combine(startDirectory, "device-host", "python", "python.exe");
+        if (File.Exists(bundled))
+            return bundled;
+
         for (var directory = new DirectoryInfo(startDirectory); directory is not null; directory = directory.Parent)
         {
             var candidate = Path.Combine(directory.FullName, "device-host", ".venv", "Scripts", "python.exe");
@@ -104,7 +108,7 @@ public sealed class DeviceHostProcess(string? python, IReadOnlyList<string> argu
 
     private DeviceHostClient Launch()
     {
-        const string help = "iPhone との通信プログラムを起動できません。README の手順で準備してください。";
+        const string help = "iPhone との通信プログラムを起動できません。アプリをインストーラーで入れ直してください。ソースから起動した場合は、README の手順で準備してください。";
         if (python is null)
             throw new DeviceHostException(DeviceHostException.HostMissing, help);
 

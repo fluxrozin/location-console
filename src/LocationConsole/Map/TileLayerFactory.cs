@@ -8,9 +8,9 @@ namespace LocationConsole.Map;
 
 public static class TileLayerFactory
 {
-    /// <summary>OSM の利用方針が求める、アプリ固有の識別名。</summary>
+    /// <summary>OSM の利用方針が求める、アプリ固有の識別名と連絡先。</summary>
     public static string UserAgent { get; } =
-        $"LocationConsole/{typeof(TileLayerFactory).Assembly.GetName().Version!.ToString(3)}";
+        $"LocationConsole/{typeof(TileLayerFactory).Assembly.GetName().Version!.ToString(3)} (+https://github.com/fluxrozin/location-console)";
 
     public static TileLayer Create(TileProvider provider, HttpClient client)
     {

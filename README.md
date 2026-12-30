@@ -9,15 +9,26 @@ PC の地図で選んだ地点を、USB でつないだ自分の iPhone のテ�
 ## 必要なもの
 
 - Windows 11（x64）
-- [.NET SDK 11.0.100 以降の 11.0 系](https://dotnet.microsoft.com/download)と .NET 10 デスクトップ ランタイム
-- [uv](https://docs.astral.sh/uv/)（Python 3.12 は uv が用意します）
-- Apple Mobile Device Service（「Apple デバイス」アプリか iTunes に付属）
+- Apple Mobile Device Service（Microsoft Store の「Apple デバイス」アプリか iTunes に付属）
 - iOS 17.4 以降の iPhone と、データ通信ができる USB ケーブル
 - iPhone の「設定 → プライバシーとセキュリティ → デベロッパモード」をオンにしておくこと
 
 管理者権限は要りません。
 
-## 準備と起動
+## インストール
+
+`LocationConsole-Setup-<版>.exe` を実行します。.NET と Python は同梱しているので、別に入れる必要はありません。インストール後の容量は約 400 MB です。
+
+- **警告が出たとき:** 署名を付けていないため、「Windows によって PC が保護されました」と出ることがあります。入手元がこのリポジトリであることを確かめてから、「詳細情報」→「実行」を選んでください。
+- **更新:** アプリを閉じてから、新しい版のインストーラーを実行します。
+- **削除:** Windows の「設定 → アプリ → インストールされているアプリ」から削除します。履歴やお気に入りなどのデータも消すか尋ねられます。**iPhone の位置をまだ解除していない場合は「いいえ」を選んでください。**
+
+## ソースから起動する
+
+次のものが必要です。
+
+- [.NET SDK 11.0.100 以降の 11.0 系](https://dotnet.microsoft.com/download)と .NET 10 デスクトップ ランタイム
+- [uv](https://docs.astral.sh/uv/)（Python 3.12 は uv が用意します）
 
 リポジトリの最上位フォルダーで実行します。準備は初回だけです。
 
@@ -69,6 +80,8 @@ dotnet run --project src/LocationConsole
 
 検索は、片方で見つからなければもう一方にも送ります。検索欄に入力した座標と、設定した座標は送りません。
 
+どの送り先にも、アプリの名前と版、このリポジトリの URL を識別名（User-Agent）として送ります。
+
 PC に保存するのは `%LOCALAPPDATA%\LocationConsole` の次の 3 つです。ログファイルは作りません。
 
 - `tiles`: 地図のキャッシュ（上限 256 MB）。見た範囲が分かるので、気になる場合はアプリを閉じてから消してください。
@@ -82,7 +95,7 @@ PC に保存するのは `%LOCALAPPDATA%\LocationConsole` の次の 3 つです�
 - 地図と検索には通信が必要です。どちらも公共のサービスで、常に使える保証はありません。
 - 国土地理院の住所検索は、利用条件の明記を確認できていません。
 - iPhone との通信に使う部品（pymobiledevice3）は Apple の公式ツールではなく、iOS の更新で動かなくなる可能性があります。
-- 間接的に使う Pillow 13.0.0 に、Brotli 復号の脆弱性の指摘があります（2026-12-30 時点で修正版なし）。このアプリは画像の復号に Pillow を使わないため影響は小さいとみていますが、修正版が出たら更新してください。
+- 間接的に使う Pillow 13.0.0 に、Brotli 復号の脆弱性の指摘があります（2026-12-30 時点で修正版なし）。このアプリは画像の復号に Pillow を使わないため影響は小さいとみていますが、修正版が出たら更新してください。インストーラー版には Pillow を入れていません。
 
 ## 開発
 
@@ -104,10 +117,19 @@ $env:LOCATIONCONSOLE_FAKE_HOST = 'normal'; dotnet run --project src/LocationCons
 
 `normal` のほかに `two-devices`、`untrusted`、`unplug-after-set`、`clear-fails`、`crash-on-set` などがあります（`device-host/tests/fake_host.py`）。
 
+インストーラーは次のコマンドで作ります。[Inno Setup 7](https://jrsoftware.org/isinfo.php) と PowerShell 7 が必要です。`dist/` に、インストーラーと、対応するソースの ZIP ができます。
+
+```powershell
+pwsh packaging/build.ps1
+```
+
+**配布するときは、必ず 2 つを同じ場所に置いてください。** GPL の部品を同梱しているため、ソースも提供する必要があります。
+
 | 文書 | 内容 |
 |---|---|
 | [設計書](docs/superpowers/specs/2026-12-30-location-console-design.md) | 方式、状態、時間切れ、復旧の考え方 |
 | [通信の仕様](docs/ipc.md) | アプリと DeviceHost の間の JSON Lines |
+| [インストーラーの設計書](docs/superpowers/specs/2026-12-31-installer-design.md) | 同梱するもの、導入と削除の動作、ライセンス |
 | [M0 の検証記録](docs/verification/m0.md) | コマンドによる実機の検証 |
 | [M1 の検証記録](docs/verification/m1.md) | T01〜T11 の結果 |
 
@@ -117,4 +139,6 @@ $env:LOCATIONCONSOLE_FAKE_HOST = 'normal'; dotnet run --project src/LocationCons
 - 住所の検索結果: 国土地理院
 - 主な依存: pymobiledevice3（GPL-3.0-or-later）、Mapsui（MIT）、CommunityToolkit.Mvvm（MIT）
 
-個人用に作ったアプリのソースを公開しているもので、ビルド済みのアプリは配布していません。このリポジトリのコードには、まだ利用ライセンスを設定していません。pymobiledevice3 が GPL のため、アプリをまとめて配布する場合は事前に条件の確認が必要です。
+このリポジトリのコードは [MIT License](LICENSE) です。ただし `device-host/` は、GPL の pymobiledevice3 を直接使うため [GPL-3.0-or-later](device-host/LICENSE) とします。2 つは別のプロセスで動き、標準入出力の JSON でやり取りします。
+
+インストーラーに同梱した部品のライセンス文は、インストール先の `licenses` フォルダーにあります。

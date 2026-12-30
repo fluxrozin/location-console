@@ -12,7 +12,7 @@ PC の地図で選んだ地点を、USB 接続した自分の iPhone のテス�
 
 **対象:** Windows 11 x64、iOS 17.4 以降、USB、同時に 1 台、OSM 標準タイル、設定・再設定・解除、切断や異常終了からの復旧。
 
-**対象外:** iOS 17.4 未満、Wi-Fi 接続、複数台の並行管理、履歴（[別の設計書](2026-12-31-history-favorites-design.md)で追加）、経路再生、常駐、外部配布（M2 以降）。
+**対象外:** iOS 17.4 未満、Wi-Fi 接続、複数台の並行管理、履歴（[別の設計書](2026-12-31-history-favorites-design.md)で追加）、経路再生、常駐、外部配布（[別の設計書](2026-12-31-installer-design.md)で追加）。
 
 **避けるべき失敗:**
 
@@ -154,7 +154,7 @@ Mapsui の既定構成は使わず、`HttpTileSource` と `TileLayer` を自分�
 
 | 要件 | 実装 |
 |---|---|
-| 識別 | User-Agent は `LocationConsole/<版>`。Referer は送らない。メールアドレスは含めない |
+| 識別 | User-Agent は `LocationConsole/<版> (+リポジトリの URL)`。Referer は送らない。メールアドレスは含めない |
 | 先読みの抑制 | `MinimalDataFetchStrategy` を使い、表示中のズームだけを取得 |
 | キャッシュ | `TileCacheHandler`（`DelegatingHandler`）を作り、`TileLayer` の `httpClient` に渡す |
 | 出典 | 「© OpenStreetMap contributors」を地図右下に常時表示し、著作権ページへリンク |

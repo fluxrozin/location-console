@@ -97,6 +97,39 @@ public sealed class DeviceHostProcessTests : IAsyncDisposable
         await using var host = new DeviceHostProcess(null, [], _time);
         var error = await Assert.ThrowsAsync<DeviceHostException>(() => host.StartAsync(Salt, Ct));
         Assert.Equal("HOST_MISSING", error.Code);
+        Assert.Contains("入れ直し", error.Message);
+    }
+
+    [Fact]
+    public void FindPython_PrefersTheBundledOne()
+    {
+        using var root = new TemporaryFolder();
+        root.Touch("device-host", ".venv", "Scripts", "python.exe");
+        var bundled = root.Touch("app", "device-host", "python", "python.exe");
+        Assert.Equal(bundled, DeviceHostProcess.FindPython(Path.Combine(root.Root, "app")));
+    }
+
+    [Fact]
+    public void FindPython_FallsBackToTheDevelopmentOne()
+    {
+        using var root = new TemporaryFolder();
+        var development = root.Touch("device-host", ".venv", "Scripts", "python.exe");
+        Assert.Equal(development, DeviceHostProcess.FindPython(Path.Combine(root.Root, "src", "bin")));
+    }
+
+    private sealed class TemporaryFolder : IDisposable
+    {
+        public string Root { get; } = Directory.CreateTempSubdirectory("LocationConsole").FullName;
+
+        public string Touch(params string[] parts)
+        {
+            var file = Path.Combine([Root, .. parts]);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllText(file, "");
+            return file;
+        }
+
+        public void Dispose() => Directory.Delete(Root, recursive: true);
     }
 
     private static GeoCoordinate Somewhere => GeoCoordinate.TryCreate(1.5, 2.5, out var c) ? c : default;
