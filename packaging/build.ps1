@@ -1,7 +1,7 @@
 #Requires -Version 7.4
 <#
 .SYNOPSIS
-  インストーラーと、対応するソースの ZIP を dist/ に作る。
+  インストーラー、ZIP 版、対応するソースの ZIP を dist/ に作る。
 .DESCRIPTION
   必要なもの: .NET SDK、uv、Inno Setup 7（iscc に PATH が通っていること）、git。
 #>
@@ -74,6 +74,22 @@ if ($found) { throw "作成した PC のパスが残っています:`n$($found -
 
 Write-Host '== インストーラー =='
 iscc /Qp "/DAppVersion=$version" "/DStage=$stage" "/O$dist" (Join-Path $PSScriptRoot 'LocationConsole.iss')
+
+Write-Host '== ZIP 版 =='
+# 版ごとのフォルダーに入れ、別の版の上に展開されて混ざるのを防ぐ。
+$zip = Join-Path $dist "LocationConsole-$version-portable.zip"
+if (Test-Path $zip) { Remove-Item $zip }
+$archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+    $add = {
+        param($path, $name)
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $path, "LocationConsole-$version/$name", 'SmallestSize')
+    }
+    & $add (Join-Path $PSScriptRoot 'portable-readme.txt') 'README.txt'
+    foreach ($file in Get-ChildItem $stage -Recurse -File -Force) {
+        & $add $file.FullName ([IO.Path]::GetRelativePath($stage, $file.FullName).Replace('\', '/'))
+    }
+} finally { $archive.Dispose() }
 
 Write-Host '== ソース =='
 $source = Join-Path $work 'source'

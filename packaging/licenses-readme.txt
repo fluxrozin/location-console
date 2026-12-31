@@ -7,7 +7,7 @@ Location Console のライセンス
 
 対応するソース:
   https://github.com/fluxrozin/location-console/releases
-  このインストーラーと同じ版の「LocationConsole-<版>-source.zip」に、通信プログラムと
+  このアプリと同じ版の「LocationConsole-<版>-source.zip」に、通信プログラムと
   Python 部品のソース、ビルド用のスクリプトが入っています。
 
 地図と検索のデータ: (C) OpenStreetMap contributors（ODbL）、国土地理院
