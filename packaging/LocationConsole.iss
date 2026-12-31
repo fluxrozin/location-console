@@ -28,6 +28,11 @@ WizardStyle=modern
 [Languages]
 Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
 
+[LangOptions]
+; 既定の Segoe UI には日本語の字がなく、フォントを補う設定がない環境では「□」になる。
+ja.DialogFontName=Yu Gothic UI
+ja.WelcomeFontName=Yu Gothic UI
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
