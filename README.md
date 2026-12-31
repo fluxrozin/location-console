@@ -4,8 +4,6 @@ PC の地図で選んだ地点を、USB でつないだ自分の iPhone のテ�
 
 > **ケーブルを抜く前に、必ず「位置情報を解除」を押してください。** 設定したままケーブルを抜くと、設定した位置がしばらく残ります。検証では約 30 秒で戻りましたが、必ず戻るとは限りません。
 
-状態: 初版の実装済み。iPhone18,2（iOS 27.3.1）で、設定、変更、解除、復旧を確認しました。ほかの機種と iOS は未確認です。詳しくは [docs/verification/m1.md](docs/verification/m1.md) にあります。
-
 ## 必要なもの
 
 - Windows 11（x64）
@@ -13,42 +11,37 @@ PC の地図で選んだ地点を、USB でつないだ自分の iPhone のテ�
 - iOS 17.4 以降の iPhone と、データ通信ができる USB ケーブル
 - iPhone の「設定 → プライバシーとセキュリティ → デベロッパモード」をオンにしておくこと
 
-管理者権限は要りません。
+.NET と Python は同梱しているので、別に入れる必要はありません。管理者権限も要りません。
 
 ## インストール
 
-2 つの形式があります。中身は同じで、迷ったらインストーラー版を選んでください。.NET と Python は同梱しているので、別に入れる必要はありません。どちらも約 400 MB の空きが必要です。
+2 つの形式があります。中身は同じで、迷ったらインストーラー版を選んでください。どちらも約 400 MB の空きが必要です。
 
 - **インストーラー版:** `LocationConsole-Setup-<版>.exe` を実行します。
 - **ZIP 版:** `LocationConsole-<版>-portable.zip` をすべて展開し、`app` フォルダーの `LocationConsole.exe` を実行します。インストールもスタートメニューへの登録も行いません。「パスが長すぎる」と出たら、`C:\LocationConsole` のような浅い場所に展開してください。
 
 `LocationConsole-<版>-source.zip` はソースコードです。アプリを使うだけなら要りません。
 
+### 起動を止められたとき
 
-- **警告が出たとき:** 署名を付けていないため、「Windows によって PC が保護されました」と出ることがあります。入手元がこのリポジトリであることを確かめてから、「詳細情報」→「実行」を選んでください。
+署名を付けていないため、Windows に止められることがあります。
+
+- **「Windows によって PC が保護されました」と出たとき:** 入手元がこのリポジトリであることを確かめてから、「詳細情報」→「実行」を選んでください。
 - **スマート アプリ コントロールが有効な PC では、どちらの形式も使えません。** 署名のないアプリは実行を止められ、このアプリだけを許可する方法もありません。有効かどうかは「Windows セキュリティ → アプリとブラウザーの制御」で確かめられます。
-- **更新:** アプリを閉じてから、新しい版のインストーラーを実行します。ZIP 版は、新しい版を別のフォルダーに展開し、古いフォルダーを消します。履歴やお気に入りは引き継がれます。
-- **削除（インストーラー版）:** Windows の「設定 → アプリ → インストールされているアプリ」から削除します。履歴やお気に入りなどのデータも消すか尋ねられます。**iPhone の位置をまだ解除していない場合は「いいえ」を選んでください。**
-- **削除（ZIP 版）:** iPhone の位置を解除してアプリを閉じ、展開したフォルダーを消します。データは `%LOCALAPPDATA%\LocationConsole` に残るので、要らなければこのフォルダーも消します。
 
-## ソースから起動する（開発者向け）
+### 更新
 
-**インストーラー版と ZIP 版を使う場合、この準備は要りません。** .NET ランタイムと Python は同梱済みで、uv も使いません。
+アプリを閉じてから行います。履歴やお気に入りは引き継がれます。
 
-ソースコードから動かす場合は、次のものが必要です。
+- **インストーラー版:** 新しい版のインストーラーを実行します。
+- **ZIP 版:** 新しい版を別のフォルダーに展開し、古いフォルダーを消します。
 
-- [.NET SDK 11.0.100 以降の 11.0 系](https://dotnet.microsoft.com/download)と .NET 10 デスクトップ ランタイム
-- [uv](https://docs.astral.sh/uv/)（Python 3.12 は uv が用意します）
+### 削除
 
-リポジトリの最上位フォルダーで実行します。準備は初回だけです。
+先に iPhone の位置を解除し、アプリを閉じます。
 
-```powershell
-uv sync --directory device-host
-```
-
-```powershell
-dotnet run --project src/LocationConsole
-```
+- **インストーラー版:** Windows の「設定 → アプリ → インストールされているアプリ」から削除します。履歴やお気に入りなどのデータも消すか尋ねられます。**iPhone の位置をまだ解除していない場合は「いいえ」を選んでください。**
+- **ZIP 版:** 展開したフォルダーを消します。データは `%LOCALAPPDATA%\LocationConsole` に残るので、要らなければこのフォルダーも消します。
 
 ## 使い方
 
@@ -80,7 +73,9 @@ dotnet run --project src/LocationConsole
 
 座標を自動で送り直すことも、再接続時に自動で解除することもありません。
 
-## 外部に送るもの
+## 外部に送るものと保存するもの
+
+### 外部に送るもの
 
 | 送り先 | 送るもの | いつ |
 |---|---|---|
@@ -92,7 +87,9 @@ dotnet run --project src/LocationConsole
 
 どの送り先にも、アプリの名前と版、このリポジトリの URL を識別名（User-Agent）として送ります。
 
-PC に保存するのは `%LOCALAPPDATA%\LocationConsole` の次の 3 つです。ログファイルは作りません。
+### PC に保存するもの
+
+保存するのは `%LOCALAPPDATA%\LocationConsole` の次の 3 つです。ログファイルは作りません。
 
 - `tiles`: 地図のキャッシュ（上限 256 MB）。見た範囲が分かるので、気になる場合はアプリを閉じてから消してください。
 - `recovery.json`: 解除を確認していない iPhone の記録。中身は照合用のハッシュと日時で、座標、端末名、UDID は含みません。警告が出なくなるため、解除前には消さないでください。壊れて読めなかったときは、`recovery.broken.json` に退避します。
@@ -100,14 +97,55 @@ PC に保存するのは `%LOCALAPPDATA%\LocationConsole` の次の 3 つです�
 
 ## 既知の制約
 
+- 動作を確認したのは iPhone18,2（iOS 27.3.1）だけです。設定、変更、解除、復旧を確かめました（[検証記録](docs/verification/m1.md)）。ほかの機種と iOS は未確認です。
 - USB 接続だけに対応し、同時に扱えるのは 1 台です。
 - 緯度が ±85.051129 度を超える地点は、地図に表示できないため設定できません。
 - 地図と検索には通信が必要です。どちらも公共のサービスで、常に使える保証はありません。
 - 国土地理院の住所検索は、利用条件の明記を確認できていません。
 - iPhone との通信に使う部品（pymobiledevice3）は Apple の公式ツールではなく、iOS の更新で動かなくなる可能性があります。
-- 間接的に使う Pillow 13.0.0 に、Brotli 復号の脆弱性の指摘があります（2026-12-30 時点で修正版なし）。このアプリは画像の復号に Pillow を使わないため影響は小さいとみていますが、修正版が出たら更新してください。配布版（インストーラー版と ZIP 版）には Pillow を入れていません。
+
+## 出典とライセンス
+
+- 地図と Photon の検索結果: © OpenStreetMap contributors（ODbL）
+- 住所の検索結果: 国土地理院
+- 主な依存: pymobiledevice3（GPL-3.0-or-later）、Mapsui（MIT）、CommunityToolkit.Mvvm（MIT）
+
+このリポジトリのコードは [MIT License](LICENSE) です。ただし `device-host/` は、GPL の pymobiledevice3 を直接使うため [GPL-3.0-or-later](device-host/LICENSE) とします。2 つは別のプロセスで動き、標準入出力の JSON でやり取りします。
+
+配布版に同梱した部品のライセンス文は、インストール先か展開先の `licenses` フォルダーにあります。
 
 ## 開発
+
+ここから先は、ソースコードから動かす人と、変更や配布をする人向けです。**インストーラー版と ZIP 版を使うだけなら、この章の準備は要りません。**
+
+### ソースから起動する
+
+次のものが必要です。
+
+- [.NET SDK 11.0.100 以降の 11.0 系](https://dotnet.microsoft.com/download)と .NET 10 デスクトップ ランタイム
+- [uv](https://docs.astral.sh/uv/)（Python 3.12 は uv が用意します）
+
+リポジトリの最上位フォルダーで実行します。準備は初回だけです。
+
+```powershell
+uv sync --directory device-host
+```
+
+```powershell
+dotnet run --project src/LocationConsole
+```
+
+### 模擬端末で試す
+
+iPhone なしで画面を試すには、Debug ビルドで模擬端末を使います。題名に「（模擬端末）」と出ます。
+
+```powershell
+$env:LOCATIONCONSOLE_FAKE_HOST = 'normal'; dotnet run --project src/LocationConsole; Remove-Item Env:LOCATIONCONSOLE_FAKE_HOST
+```
+
+`normal` のほかに `two-devices`、`untrusted`、`unplug-after-set`、`clear-fails`、`crash-on-set` などがあります（`device-host/tests/fake_host.py`）。
+
+### テスト
 
 ```powershell
 uv run --directory device-host pytest -q
@@ -119,13 +157,7 @@ dotnet test --solution LocationConsole.sln
 
 自動テストは実機にも、地図や検索の外部サービスにもつながりません。
 
-iPhone なしで画面を試すには、Debug ビルドで模擬端末を使います。題名に「（模擬端末）」と出ます。
-
-```powershell
-$env:LOCATIONCONSOLE_FAKE_HOST = 'normal'; dotnet run --project src/LocationConsole; Remove-Item Env:LOCATIONCONSOLE_FAKE_HOST
-```
-
-`normal` のほかに `two-devices`、`untrusted`、`unplug-after-set`、`clear-fails`、`crash-on-set` などがあります（`device-host/tests/fake_host.py`）。
+### 配布物を作る
 
 配布物は次のコマンドで作ります。[Inno Setup 7](https://jrsoftware.org/isinfo.php) と PowerShell 7 が必要です。`dist/` に、インストーラー、ZIP 版、対応するソースの ZIP ができます。
 
@@ -135,6 +167,12 @@ pwsh packaging/build.ps1
 
 **配布するときは、必ずソースの ZIP も同じ場所に置いてください。** GPL の部品を同梱しているため、ソースも提供する必要があります。
 
+### 依存ライブラリの注意
+
+間接的に使う Pillow 13.0.0 に、Brotli 復号の脆弱性の指摘があります（2026-12-30 時点で修正版なし）。このアプリは画像の復号に Pillow を使わないため影響は小さいとみていますが、修正版が出たら更新してください。配布版（インストーラー版と ZIP 版）には Pillow を入れていません。
+
+### 文書
+
 | 文書 | 内容 |
 |---|---|
 | [設計書](docs/superpowers/specs/2026-12-30-location-console-design.md) | 方式、状態、時間切れ、復旧の考え方 |
@@ -142,13 +180,3 @@ pwsh packaging/build.ps1
 | [インストーラーの設計書](docs/superpowers/specs/2026-12-31-installer-design.md) | 同梱するもの、導入と削除の動作、ライセンス |
 | [M0 の検証記録](docs/verification/m0.md) | コマンドによる実機の検証 |
 | [M1 の検証記録](docs/verification/m1.md) | T01〜T11 の結果 |
-
-## 出典とライセンス
-
-- 地図と Photon の検索結果: © OpenStreetMap contributors（ODbL）
-- 住所の検索結果: 国土地理院
-- 主な依存: pymobiledevice3（GPL-3.0-or-later）、Mapsui（MIT）、CommunityToolkit.Mvvm（MIT）
-
-このリポジトリのコードは [MIT License](LICENSE) です。ただし `device-host/` は、GPL の pymobiledevice3 を直接使うため [GPL-3.0-or-later](device-host/LICENSE) とします。2 つは別のプロセスで動き、標準入出力の JSON でやり取りします。
-
-配布版に同梱した部品のライセンス文は、インストール先か展開先の `licenses` フォルダーにあります。
